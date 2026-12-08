@@ -18,13 +18,13 @@ window.MIB_SCENES = {
     },
     "changed": {
       "src": "assets/scenes/changed.jpg",
-      "credit": "AI-generated (FLUX) from today's brief",
-      "source": "flux"
+      "credit": "Carol M. Highsmith · Wikimedia Commons · Public domain",
+      "source": "real-neutral"
     },
     "disconnect": {
       "src": "assets/scenes/disconnect.jpg",
-      "credit": "AI-generated (FLUX) from today's brief",
-      "source": "flux"
+      "credit": "Carol M. Highsmith · Wikimedia Commons · Public domain",
+      "source": "real-neutral"
     },
     "drivers": {
       "src": "assets/scenes/drivers.jpg",
