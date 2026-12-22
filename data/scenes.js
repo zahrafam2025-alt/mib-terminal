@@ -23,8 +23,8 @@ window.MIB_SCENES = {
     },
     "disconnect": {
       "src": "assets/scenes/disconnect.jpg",
-      "credit": "AI-generated (FLUX) from today's brief",
-      "source": "flux"
+      "credit": "Wilfredo Rodríguez (Wilfredor) · Wikimedia Commons · CC0",
+      "source": "real"
     },
     "drivers": {
       "src": "assets/scenes/drivers.jpg",
@@ -33,37 +33,37 @@ window.MIB_SCENES = {
     },
     "connections": {
       "src": "assets/scenes/connections.jpg",
-      "credit": "AI-generated (FLUX) from today's brief",
-      "source": "flux"
+      "credit": "NASA/GRC/Martin Brown · Wikimedia Commons · Public domain",
+      "source": "real"
     },
     "consensus": {
       "src": "assets/scenes/consensus.jpg",
-      "credit": "AI-generated (FLUX) from today's brief",
-      "source": "flux"
+      "credit": "Szaaman · Wikimedia Commons · Public domain",
+      "source": "real"
     },
     "watchlist": {
       "src": "assets/scenes/watchlist.jpg",
-      "credit": "Federalreserve · Wikimedia Commons · Public domain",
-      "source": "real-neutral"
+      "credit": "AI-generated (FLUX) from today's brief",
+      "source": "flux"
     },
     "crypto": {
       "src": "assets/scenes/crypto.jpg",
-      "credit": "Federalreserve · Wikimedia Commons · Public domain",
-      "source": "real-neutral"
+      "credit": "AI-generated (FLUX) from today's brief",
+      "source": "flux"
     },
     "semis": {
       "src": "assets/scenes/semis.jpg",
-      "credit": "Federalreserve · Wikimedia Commons · Public domain",
-      "source": "real-neutral"
+      "credit": "AI-generated (FLUX) from today's brief",
+      "source": "flux"
     },
     "crossasset": {
       "src": "assets/scenes/crossasset.jpg",
-      "credit": "Federalreserve · Wikimedia Commons · Public domain",
-      "source": "real-neutral"
+      "credit": "AI-generated (FLUX) from today's brief",
+      "source": "flux"
     },
     "plain": {
       "src": "assets/scenes/plain.jpg",
-      "credit": "Federalreserve · Wikimedia Commons · Public domain",
+      "credit": "Wilfredo Rodríguez (Wilfredor) · Wikimedia Commons · CC0",
       "source": "real-neutral"
     },
     "close": {
