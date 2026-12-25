@@ -8,33 +8,33 @@ window.MIB_SCENES = {
     },
     "tape": {
       "src": "assets/scenes/tape.jpg",
-      "credit": "Thomas J. O'Halloran · Wikimedia Commons · Public domain",
+      "credit": "Carol M. Highsmith · Wikimedia Commons · Public domain",
       "source": "real"
     },
     "money": {
       "src": "assets/scenes/money.jpg",
-      "credit": "Thomas J. O'Halloran · Wikimedia Commons · Public domain",
-      "source": "real-neutral"
+      "credit": "AI-generated (FLUX) from today's brief",
+      "source": "flux"
     },
     "changed": {
       "src": "assets/scenes/changed.jpg",
-      "credit": "Thomas J. O'Halloran · Wikimedia Commons · Public domain",
-      "source": "real-neutral"
+      "credit": "AI-generated (FLUX) from today's brief",
+      "source": "flux"
     },
     "disconnect": {
       "src": "assets/scenes/disconnect.jpg",
-      "credit": "Thomas J. O'Halloran · Wikimedia Commons · Public domain",
-      "source": "real-neutral"
+      "credit": "AI-generated (FLUX) from today's brief",
+      "source": "flux"
     },
     "drivers": {
       "src": "assets/scenes/drivers.jpg",
-      "credit": "Thomas J. O'Halloran · Wikimedia Commons · Public domain",
-      "source": "real-neutral"
+      "credit": "Federalreserve · Wikimedia Commons · Public domain",
+      "source": "real"
     },
     "connections": {
       "src": "assets/scenes/connections.jpg",
-      "credit": "AI-generated (FLUX) from today's brief",
-      "source": "flux"
+      "credit": "D Coetzee · Wikimedia Commons · CC0",
+      "source": "real"
     },
     "consensus": {
       "src": "assets/scenes/consensus.jpg",
@@ -63,13 +63,13 @@ window.MIB_SCENES = {
     },
     "plain": {
       "src": "assets/scenes/plain.jpg",
-      "credit": "AI-generated (FLUX) from today's brief",
-      "source": "flux"
+      "credit": "Carol M. Highsmith · Wikimedia Commons · Public domain",
+      "source": "real-neutral"
     },
     "close": {
       "src": "assets/scenes/close.jpg",
-      "credit": "AI-generated (FLUX) from today's brief",
-      "source": "flux"
+      "credit": "Pierre Blaché from Paris, France · Wikimedia Commons · CC0",
+      "source": "real"
     }
   },
   "order": [
