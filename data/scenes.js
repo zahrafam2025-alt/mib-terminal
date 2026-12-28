@@ -8,8 +8,8 @@ window.MIB_SCENES = {
     },
     "tape": {
       "src": "assets/scenes/tape.jpg",
-      "credit": "Carol M. Highsmith · Wikimedia Commons · Public domain",
-      "source": "real"
+      "credit": "AI-generated (FLUX) from today's brief",
+      "source": "flux"
     },
     "money": {
       "src": "assets/scenes/money.jpg",
@@ -33,18 +33,18 @@ window.MIB_SCENES = {
     },
     "connections": {
       "src": "assets/scenes/connections.jpg",
-      "credit": "D Coetzee · Wikimedia Commons · CC0",
-      "source": "real"
+      "credit": "AI-generated (FLUX) from today's brief",
+      "source": "flux"
     },
     "consensus": {
       "src": "assets/scenes/consensus.jpg",
-      "credit": "Szaaman · Wikimedia Commons · Public domain",
+      "credit": "Stevebidmead · Wikimedia Commons · CC0",
       "source": "real"
     },
     "watchlist": {
       "src": "assets/scenes/watchlist.jpg",
-      "credit": "AI-generated (FLUX) from today's brief",
-      "source": "flux"
+      "credit": "Gary Todd from Xinzheng, China · Wikimedia Commons · CC0",
+      "source": "real"
     },
     "crypto": {
       "src": "assets/scenes/crypto.jpg",
@@ -53,17 +53,17 @@ window.MIB_SCENES = {
     },
     "semis": {
       "src": "assets/scenes/semis.jpg",
-      "credit": "AI-generated (FLUX) from today's brief",
-      "source": "flux"
+      "credit": "Federalreserve · Wikimedia Commons · Public domain",
+      "source": "real-neutral"
     },
     "crossasset": {
       "src": "assets/scenes/crossasset.jpg",
-      "credit": "AI-generated (FLUX) from today's brief",
-      "source": "flux"
+      "credit": "Federalreserve · Wikimedia Commons · Public domain",
+      "source": "real-neutral"
     },
     "plain": {
       "src": "assets/scenes/plain.jpg",
-      "credit": "Carol M. Highsmith · Wikimedia Commons · Public domain",
+      "credit": "Federalreserve · Wikimedia Commons · Public domain",
       "source": "real-neutral"
     },
     "close": {
