@@ -43,8 +43,8 @@ window.MIB_SCENES = {
     },
     "watchlist": {
       "src": "assets/scenes/watchlist.jpg",
-      "credit": "Gary Todd from Xinzheng, China · Wikimedia Commons · CC0",
-      "source": "real"
+      "credit": "AI-generated (FLUX) from today's brief",
+      "source": "flux"
     },
     "crypto": {
       "src": "assets/scenes/crypto.jpg",
@@ -68,8 +68,8 @@ window.MIB_SCENES = {
     },
     "close": {
       "src": "assets/scenes/close.jpg",
-      "credit": "Pierre Blaché from Paris, France · Wikimedia Commons · CC0",
-      "source": "real"
+      "credit": "Federalreserve · Wikimedia Commons · Public domain",
+      "source": "real-neutral"
     }
   },
   "order": [
