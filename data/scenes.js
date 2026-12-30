@@ -8,8 +8,8 @@ window.MIB_SCENES = {
     },
     "tape": {
       "src": "assets/scenes/tape.jpg",
-      "credit": "AI-generated (FLUX) from today's brief",
-      "source": "flux"
+      "credit": "Carol M. Highsmith · Wikimedia Commons · Public domain",
+      "source": "real"
     },
     "money": {
       "src": "assets/scenes/money.jpg",
@@ -28,8 +28,8 @@ window.MIB_SCENES = {
     },
     "drivers": {
       "src": "assets/scenes/drivers.jpg",
-      "credit": "Federalreserve · Wikimedia Commons · Public domain",
-      "source": "real"
+      "credit": "AI-generated (FLUX) from today's brief",
+      "source": "flux"
     },
     "connections": {
       "src": "assets/scenes/connections.jpg",
@@ -53,23 +53,23 @@ window.MIB_SCENES = {
     },
     "semis": {
       "src": "assets/scenes/semis.jpg",
-      "credit": "Federalreserve · Wikimedia Commons · Public domain",
+      "credit": "Carol M. Highsmith · Wikimedia Commons · Public domain",
       "source": "real-neutral"
     },
     "crossasset": {
       "src": "assets/scenes/crossasset.jpg",
-      "credit": "Federalreserve · Wikimedia Commons · Public domain",
+      "credit": "Carol M. Highsmith · Wikimedia Commons · Public domain",
       "source": "real-neutral"
     },
     "plain": {
       "src": "assets/scenes/plain.jpg",
-      "credit": "Federalreserve · Wikimedia Commons · Public domain",
+      "credit": "Carol M. Highsmith · Wikimedia Commons · Public domain",
       "source": "real-neutral"
     },
     "close": {
       "src": "assets/scenes/close.jpg",
-      "credit": "Federalreserve · Wikimedia Commons · Public domain",
-      "source": "real-neutral"
+      "credit": "Pierre Blaché from Paris, France · Wikimedia Commons · CC0",
+      "source": "real"
     }
   },
   "order": [
