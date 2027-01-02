@@ -56,12 +56,25 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 @media(max-width:899px){.h-tools{padding:8px 12px;gap:6px 10px}.h-tools h1{font-size:18px}.h-row{width:100%}.h-body{display:block}.h-list{grid-template-columns:1fr;padding:12px 12px 90px}
  .h-map{position:fixed;inset:calc(var(--bar) + var(--tools,106px)) 0 0;top:calc(var(--bar) + var(--tools,106px));height:auto;visibility:hidden}[data-view=map] .h-map{visibility:visible}[data-view=map] .h-list{visibility:hidden;height:50vh;overflow:hidden}
  #hFlip{display:block;position:fixed;z-index:950;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));border:0;border-radius:999px;background:var(--brand);color:var(--onbrand)!important;font-weight:700;min-height:48px;padding:0 24px;box-shadow:0 3px 12px #0008}#hPick{bottom:calc(78px + env(safe-area-inset-bottom))}#hDlg{border-radius:16px 16px 0 0}body:has(.mb-add) #hFlip{bottom:calc(104px + env(safe-area-inset-bottom))}}
+/* the feed */
+.h-list{display:block!important;max-width:620px;margin:0 auto;padding:12px 12px 90px!important}
+.h-post{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:0 0 18px}
+.h-swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:4/5;max-height:72vh;width:100%;background:var(--raised);cursor:pointer}.h-swipe::-webkit-scrollbar{display:none}
+.h-swipe img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center;display:block}
+.h-marks{position:absolute;top:12px;left:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:70%;pointer-events:none}.h-marks span{background:var(--brand);color:var(--onbrand);font-weight:700;font-size:14px;border-radius:999px;padding:4px 11px}.h-marks .d{background:#0b7d46;color:#fff}
+.h-count{position:absolute;top:12px;right:12px;background:#040a14b8;color:#fff;font-weight:600;font-size:13px;border-radius:999px;padding:4px 10px;pointer-events:none}
+.h-low{display:flex;gap:10px;padding:12px 14px 14px;align-items:flex-start}.h-low .h-open{flex:1;text-align:left;background:none;border:0;padding:0}.h-open b{display:block;font-size:17px;line-height:1.3}.h-open .h-price{font:800 24px var(--display);display:block;margin-bottom:2px}.h-open s{font:600 16px var(--body);color:var(--soft);margin-left:8px}
+.h-act2{display:flex;gap:8px;flex:none}.h-act2 button{width:46px;height:46px;border-radius:50%;border:1px solid var(--edge);background:none;font-size:20px;line-height:1;padding:0}.h-act2 [aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--onbrand)}
+.h-more{font:800 19px var(--display);margin:26px 0 4px}.h-list>.h-soft{margin:0 0 12px}.h-list .h-card{display:block;width:100%;margin:0 0 10px}.h-list .h-card .h-pic{display:none}
+@media(max-width:899px){#hFlip{position:fixed!important;top:calc(var(--bar) + 6px)!important;bottom:auto!important;right:12px!important;left:auto!important;z-index:950!important;transform:none!important;min-height:0!important;height:34px;line-height:1;padding:0 16px!important}}
+#hN{flex:none}#hN.on{background:var(--brand);color:var(--onbrand);border-color:var(--brand)}
+#hFil{display:none;gap:8px;flex-wrap:wrap;width:100%}#hFil.on{display:flex}
 </style>
 </head>
 <body>
 <script src="/header.js" data-active="homes"></script>
 <main id="homes-app" data-view="list">
-<div class="h-tools"><h1>Homes in the sun</h1><p id="hSum" role="status">Loading…</p><div class="h-row" id="hRow"></div></div>
+<div class="h-tools"><h1>Homes in the sun</h1><p id="hSum" role="status">Loading…</p><div class="h-row" id="hRow"></div><div id="hFil"></div></div>
 <div class="h-body"><section class="h-list" id="hList" aria-label="Homes"></section><section class="h-map" aria-label="Map"><div id="hMap"></div><div id="hPick"></div></section></div>
 <button type="button" id="hFlip">Map</button>
 <dialog id="hDlg" aria-labelledby="hT"></dialog>
@@ -72,26 +85,46 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 const $=i=>document.getElementById(i),app=$('homes-app'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const num=n=>Number(n).toLocaleString('en-GB'),eur=n=>'€'+num(Math.round(n)),web=u=>/^https?:\/\//.test(u||'')?esc(u):'#',day=s=>new Date(s+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 const src=u=>u?` <a href="${web(u)}" target="_blank" rel="noopener">Source</a>`:'',dead=new Set;
-let D={homes:[]},F={flat:false,photo:false,water:false,pool:false,country:'',max:0},cur=null,map,pins,towns,geo,places=[],layers=[];
+let D={homes:[]},F={show:'best',water:false,pool:false,country:'',max:0},cur=null,map,pins,towns,geo,places=[],layers=[];
 const size=h=>[h.beds&&h.beds+' bed',h.m2&&h.m2+' m²',h.land&&(h.land>=10000?(h.land/10000).toFixed(1).replace('.0','')+' ha':num(h.land)+' m² land')].filter(Boolean).join(' · ');
 // Seaside flats come from flats.json: they have no score, land, area or safety notes.
-const flat=h=>h.kind==='flat',has=h=>!!h.photo&&!dead.has(h.id);
-const img=(h,lazy)=>`<img src="${web(h.photo)}" alt="${esc(h.name)}, ${esc(h.place)}" referrerpolicy="no-referrer" decoding="async"${lazy?' loading="lazy"':''} data-p="${esc(h.id)}">`;
-const card=h=>`<button type="button" class="h-card${has(h)?'':' bare'}${cur===h.id?' on':''}" data-id="${esc(h.id)}"><span class="h-pic">${has(h)?img(h,true):`<span class="h-none">Photos on ${esc(h.site)}</span>`}${flat(h)?'':`<span class="h-score" title="Score out of 100">${h.score}</span>`}${h.works?'<span class="h-flag">To renovate</span>':''}</span><span class="h-txt"><span class="h-price">${eur(h.price)}</span><b>${esc(h.name)}</b><span class="h-soft">${esc(h.place)}, ${esc(h.country)} · ${size(h)}</span><span class="h-tags">${flat(h)?'<span class="y">May suit holiday letting</span>':Object.values(h.groups).map(g=>`<span class="${g[0]}">${esc(g[1])}</span>`).join('')}</span></span></button>`;
-const shown=()=>D.homes.filter(h=>(!F.flat||flat(h))&&(!F.photo||has(h))&&(!F.water||!flat(h)&&h.water&&h.groups.self[0]!=='n'&&!/^Food/.test(h.groups.self[1]))&&(!F.pool||h.pool==='yes')&&(!F.country||h.country===F.country)&&(!F.max||h.price<=F.max));
+
+// Trips: homes around a city or around you. Your position is used on this page only and is never sent or saved.
+const HUBS={Bari:[41.12,16.87],Brindisi:[40.63,17.94],Lecce:[40.35,18.17],Pescara:[42.46,14.21],Ancona:[43.62,13.51],Rome:[41.9,12.5],Naples:[40.85,14.27],Pisa:[43.72,10.4],Genoa:[44.41,8.93],'Lamezia Terme':[38.97,16.31],Catania:[37.5,15.09],Palermo:[38.12,13.36],Olbia:[40.92,9.5],Cagliari:[39.22,9.12],Nice:[43.7,7.27],Marseille:[43.3,5.37],Montpellier:[43.61,3.88],Perpignan:[42.69,2.9],Toulouse:[43.6,1.44],Bordeaux:[44.84,-.58],Ajaccio:[41.93,8.74],Barcelona:[41.39,2.17],Valencia:[39.47,-.38],Alicante:[38.35,-.48],Murcia:[37.99,-1.13],Almería:[36.84,-2.46],Málaga:[36.72,-4.42],Seville:[37.39,-5.98],Cádiz:[36.53,-6.29],Palma:[39.57,2.65],Ibiza:[38.91,1.43],Faro:[37.02,-7.93],Lisbon:[38.72,-9.14],Porto:[41.15,-8.61],Athens:[37.98,23.73],Thessaloniki:[40.64,22.94],Corfu:[39.62,19.92],Kalamata:[37.04,22.11],Patras:[38.25,21.73],Chania:[35.51,24.02],Heraklion:[35.34,25.13],Split:[43.51,16.44],Pula:[44.87,13.85]},REACH=150;
+const km=(a,h)=>{const r=Math.PI/180,x=Math.sin((h.lat-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(h.lat*r)*Math.sin((h.lng-a[1])*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const away=h=>F.near?` · <b style="display:inline;font-size:inherit">${Math.round(km(F.near,h))} km away</b>`:'';
+const MK='homes-marks';let M={};try{M=JSON.parse(localStorage.getItem(MK))||{}}catch{}
+const mark=(id,v)=>{M[id]===v?delete M[id]:M[id]=v;try{localStorage.setItem(MK,JSON.stringify(M))}catch{}};
+const pics=h=>(h.photos||(h.photo?[h.photo]:[])).filter(u=>!dead.has(u));
+const fresh=h=>h.added&&(Date.parse(D.updated)-Date.parse(h.added))/864e5<1&&h.added>D.first,cut=h=>h.was>h.price;
+// "Low price": under 70% of the middle price per square metre of the houses listed here in the same country.
+const low=h=>!flat(h)&&h.m2&&!h.works&&D.mid[h.country]&&h.price/h.m2<.7*D.mid[h.country];
+const rank=h=>(h.looks??1.5)*14+(h.score||60)*.5+(low(h)?8:0)+(cut(h)?8:0)+(fresh(h)?5:0)-(h.works?10:0)-(/negotiation|occupied/i.test(h.note||'')?25:0);
+const flat=h=>h.kind==='flat',has=h=>pics(h).length>0;
+const img=(h,lazy,u)=>`<img src="${web(u||pics(h)[0])}" alt="${esc(h.name)}, ${esc(h.place)}" referrerpolicy="no-referrer" decoding="async"${lazy?' loading="lazy"':''} data-p="${esc(h.id)}">`;
+const post=h=>{const P=pics(h);return `<article class="h-post" data-id="${esc(h.id)}"><div class="h-swipe">${P.map((u,i)=>img(h,true,u)).join('')}</div><div class="h-marks">${fresh(h)?'<span>New</span>':''}${cut(h)?`<span class="d">Price cut ${Math.round(100-h.price/h.was*100)}%</span>`:''}${low(h)?'<span class="d">Low price for its size</span>':''}${h.works?'<span>To renovate</span>':''}</div>${P.length>1?`<span class="h-count">1 / ${P.length}</span>`:''}<div class="h-low"><button type="button" class="h-open"><span class="h-price">${eur(h.price)}${cut(h)?`<s>${eur(h.was)}</s>`:''}</span><b>${esc(h.name)}</b><span class="h-soft">${esc(h.place)}, ${esc(h.country)} · ${size(h)}${away(h)}</span></button><span class="h-act2"><button type="button" data-m="no" aria-label="Not for me">✕</button><button type="button" data-m="love" aria-label="Love it" aria-pressed="${M[h.id]==='love'}">♥</button></span></div></article>`};
+const card=h=>`<button type="button" class="h-card${has(h)?'':' bare'}${cur===h.id?' on':''}" data-id="${esc(h.id)}"><span class="h-pic">${has(h)?img(h,true):`<span class="h-none">Photos on ${esc(h.site)}</span>`}${flat(h)?'':`<span class="h-score" title="Score out of 100">${h.score}</span>`}${h.works?'<span class="h-flag">To renovate</span>':''}</span><span class="h-txt"><span class="h-price">${eur(h.price)}</span><b>${esc(h.name)}</b><span class="h-soft">${esc(h.place)}, ${esc(h.country)} · ${size(h)}${away(h)}</span><span class="h-tags">${flat(h)?'<span class="y">May suit holiday letting</span>':Object.values(h.groups).map(g=>`<span class="${g[0]}">${esc(g[1])}</span>`).join('')}</span></span></button>`;
+const shown=()=>D.homes.filter(h=>(F.show==='love'?M[h.id]==='love':M[h.id]!=='no')&&(F.show!=='flat'||flat(h))&&(F.show!=='new'||fresh(h))&&(F.show!=='deal'||flat(h)||low(h)||cut(h))&&(!F.water||!flat(h)&&h.water&&h.groups.self[0]!=='n'&&!/^Food/.test(h.groups.self[1]))&&(!F.pool||h.pool==='yes')&&(!F.country||h.country===F.country)&&(!F.max||h.price<=F.max)&&(!F.near||km(F.near,h)<=REACH));
 function tools(){
- const C=[...new Set(D.homes.map(h=>h.country))],chip=(k,t)=>`<button type="button" class="h-chip" data-k="${k}" aria-pressed="${F[k]}">${t}</button>`,opt=(v,t,s)=>`<option value="${v}"${v==s?' selected':''}>${t}</option>`;
- $('hRow').innerHTML=(D.homes.some(flat)?chip('flat','Seaside flats'):'')+chip('photo','With photo')+`<select id="hC" aria-label="Country">${opt('','All countries',F.country)}${C.map(c=>opt(c,c,F.country)).join('')}</select><select id="hP" aria-label="Highest price">${opt(0,'Any price',F.max)}${[100,200,300,400,500].map(n=>opt(n*1000,'Up to €'+n+'k',F.max)).join('')}</select>`+chip('water','Own water')+chip('pool','Pool');
- $('hC').onchange=e=>{F.country=e.target.value;draw();fit()};$('hP').onchange=e=>{F.max=+e.target.value;draw();fit()};
+ const C=[...new Set(D.homes.map(h=>h.country))],opt=(v,t,s)=>`<option value="${v}"${v==s?' selected':''}>${t}</option>`,on=F.country||F.max||F.water||F.pool;
+ const N=Object.entries(HUBS).map(([k,a])=>[k,D.homes.filter(h=>km(a,h)<=REACH).length]).filter(x=>x[1]).sort((a,b)=>a[0].localeCompare(b[0]));
+ $('hRow').innerHTML=`<select id="hN" class="${F.near?'on':''}" aria-label="On a trip: homes around">${opt('','On a trip?',F.at||'')}${opt('me','📍 Near me',F.at)}${N.map(([k,n])=>opt(k,`${k} (${n})`,F.at)).join('')}</select>`+[['best','Best'],['new','New'],['deal','Good deals'],['flat','Seaside flats'],['love','♥ Loved']].map(([k,t])=>`<button type="button" class="h-chip" data-s="${k}" aria-pressed="${F.show===k}">${t}</button>`).join('')+`<button type="button" class="h-chip" id="hMore" aria-expanded="${$('hFil').classList.contains('on')}">Filters${on?' •':''}</button>`;
+ const chip=(k,t)=>`<button type="button" class="h-chip" data-k="${k}" aria-pressed="${F[k]}">${t}</button>`;
+ $('hFil').innerHTML=`<select id="hC" aria-label="Country">${opt('','All countries',F.country)}${C.map(c=>opt(c,c,F.country)).join('')}</select><select id="hP" aria-label="Highest price">${opt(0,'Any price',F.max)}${[100,200,300,400,500].map(n=>opt(n*1000,'Up to €'+n+'k',F.max)).join('')}</select>`+chip('water','Own water')+chip('pool','Pool');
+ $('hN').onchange=e=>{const v=e.target.value;if(v==='me'){e.target.disabled=true;const no=()=>{F.near=null;F.at='';redo();$('hSum').textContent='Your phone did not share your position. Pick a city instead.'};if(!navigator.geolocation)return no();navigator.geolocation.getCurrentPosition(p=>{F.near=[p.coords.latitude,p.coords.longitude];F.at='me';redo();scrollTo(0,0)},no,{timeout:10000,maximumAge:6e5});return}F.at=v;F.near=HUBS[v]||null;redo();scrollTo(0,0)};$('hC').onchange=e=>{F.country=e.target.value;redo()};$('hP').onchange=e=>{F.max=+e.target.value;redo()};$('hMore').onclick=()=>{$('hFil').classList.toggle('on');tools();view(app.dataset.view)};
 }
+const redo=()=>{const x=$('hRow').scrollLeft;tools();$('hRow').scrollLeft=x;draw();fit()};
 function draw(){
- const q=shown().sort((a,b)=>has(b)-has(a)||flat(b)-flat(a)||(flat(a)?a.price-b.price:b.score-a.score));$('hSum').textContent=`${q.length} of ${D.homes.length} homes`;
- $('hList').innerHTML=(q.map(card).join('')||'<p>No home matches these filters. Turn one off to see more.</p>')+`<div class="h-foot"><p>Updated ${day(D.updated)}. Prices come from the listings and can change. Pins show the town or area, not the exact address.</p><p>Scores are our own estimates of social life, safety, self-sufficiency and the house itself. Check everything with the agency before you decide.</p><p>Homes with a photo come first, then seaside flats by price, then the other homes by score. Photos load from the agency’s own site and belong to it. Homes without one link to their listing.</p></div>`;
+ const q=shown().sort((a,b)=>F.near?km(F.near,a)-km(F.near,b):F.show==='new'?(b.added||'').localeCompare(a.added||'')||rank(b)-rank(a):rank(b)-rank(a)),A=F.near?q:q.filter(has),B=F.near?[]:q.filter(h=>!has(h)).sort((a,b)=>flat(b)-flat(a)||(flat(a)?a.price-b.price:rank(b)-rank(a))),no=Object.values(M).filter(x=>x==='no').length;
+ $('hSum').textContent=`${q.length} homes${F.near?`, ${REACH} km around`:''}`;
+ $('hList').innerHTML=A.map(h=>has(h)?post(h):card(h)).join('')+(B.length?`<h2 class="h-more">${A.length?'More homes, without photos here':'Without photos here'}</h2><p class="h-soft">These sites don’t allow their photos on other pages. Tap a home, then open its listing to see it.</p>`+B.map(card).join(''):'')+(q.length?'':`<p>${F.show==='love'?'Nothing here yet. Tap ♥ on a home to keep it.':'No home matches. Try another choice above.'}</p>`)+`<div class="h-foot"><p>Updated ${day(D.updated)}. Prices come from the listings and can change. Pins show the town or area, not the exact address.</p><p>The order is our own estimate from looks, price, social life, safety and self-sufficiency. Photos load from the agency’s own site and belong to it. Check everything with the agency before you decide.</p><p>♥ and ✕ are saved in this browser only.</p>${no?`<button type="button" class="h-alt" id="hBack">Bring back ${no} hidden home${no>1?'s':''}</button>`:''}</div>`;
+ if($('hBack'))$('hBack').onclick=()=>{for(const k in M)if(M[k]==='no')mark(k,'no');draw()};
+ document.querySelectorAll('.h-swipe').forEach(w=>{const c=w.parentNode.querySelector('.h-count');if(c)w.onscroll=()=>{c.textContent=`${Math.round(w.scrollLeft/w.clientWidth)+1} / ${w.children.length}`}});
  pick(q.some(h=>h.id===cur)?cur:null);drawPins();
 }
 function detail(h){
  const d=h.drive||{},t=(n,x)=>x?`${n} ${Array.isArray(x)?esc(x[0])+' '+x[1]:x} min`:'';
- $('hDlg').innerHTML=`<div class="h-top"><h2 id="hT">${esc(h.name)}</h2><button type="button" class="h-alt" id="hX">Close</button></div>${has(h)?`<span class="h-pic">${img(h)}</span><p class="h-cred">Photo: ${esc(h.agency)}, shown from ${esc(h.site)}.${h.edited?' It may have been retouched.':''}</p>`:''}<div class="h-in">
+ $('hDlg').innerHTML=`<div class="h-top"><h2 id="hT">${esc(h.name)}</h2><button type="button" class="h-alt" id="hX">Close</button></div>${has(h)?`<div class="h-swipe" style="aspect-ratio:4/3;border-radius:12px;cursor:auto">${pics(h).map((u,i)=>img(h,i,u)).join("")}</div><p class="h-cred">Photo: ${esc(h.agency)}, shown from ${esc(h.site)}.${h.edited?' It may have been retouched.':''}</p>`:''}<div class="h-in">
  <p class="h-price">${eur(h.price)}</p>${flat(h)?'':`<p class="h-soft">About ${eur(h.fees[0])}${h.fees[1]!==h.fees[0]?' to '+eur(h.fees[1]):''} with buying costs${h.works?`, plus about ${eur(h.works[0])} to ${eur(h.works[1])} of works`:''}</p>`}<p>${esc(h.place)}, ${esc(h.country)}${size(h)?' · '+size(h):''}</p>${h.note?`<p class="h-note">${esc(h.note)}</p>`:''}
  <div class="h-act"><a class="h-go" href="${web(h.url)}" target="_blank" rel="noopener">See the listing</a><button type="button" class="h-alt" id="hM">Show on map</button></div>
  ${h.good?`<p><b>Good:</b> ${esc(h.good)}</p>`:''}${h.compromise||h.check?`<p><b>Less good:</b> ${esc(h.compromise||h.check)}</p>`:''}
@@ -120,15 +153,20 @@ function drawPins(){
    pick(g.h[(g.h.findIndex(x=>x.id===cur)+1)%n].id);drawPins()}).addTo(pins)}
  const z=map.getZoom(),b=map.getBounds(),used=G.map(g=>g.p);if(z>=6)for(const f of places){const p=f.properties,[x,y]=f.geometry.coordinates;if(z<(p.k==='city'?(p.pop>300000?6:p.pop>90000?7.5:8.5):p.k==='town'?9.5:12)||!b.contains([y,x]))continue;const q=map.latLngToContainerPoint([y,x]);if(used.some(u=>Math.abs(u.x-q.x)<80&&Math.abs(u.y-q.y)<30))continue;used.push(q);L.marker([y,x],{interactive:false,keyboard:false,icon:L.divIcon({className:'h-town',html:`<span>${esc(p.name)}</span>`})}).addTo(towns)}
 }
-app.onclick=e=>{const c=e.target.closest('.h-card'),k=e.target.closest('.h-chip');if(c){const h=D.homes.find(h=>h.id===c.dataset.id);pick(h.id);drawPins();detail(h)}if(k){F[k.dataset.k]=!F[k.dataset.k];k.setAttribute('aria-pressed',F[k.dataset.k]);draw();fit()}};
-$('hDlg').addEventListener('click',e=>{if(e.target===$('hDlg'))$('hDlg').close()});$('hFlip').onclick=()=>view(app.dataset.view==='map'?'list':'map');
+app.onclick=e=>{
+ const t=e.target,m=t.closest('[data-m]'),p=t.closest('.h-post'),c=t.closest('.h-card'),k=t.closest('.h-chip');
+ if(m&&p){mark(p.dataset.id,m.dataset.m);if(m.dataset.m==='no'||F.show==='love')p.remove();else m.setAttribute('aria-pressed',M[p.dataset.id]==='love');$('hSum').textContent=shown().length+' homes';return}
+ if(c||p&&(t.closest('.h-swipe')||t.closest('.h-open'))){const id=(c||p).dataset.id,h=D.homes.find(h=>h.id===id);pick(id);drawPins();detail(h);history.replaceState(null,'','#'+id)}
+ if(k?.dataset.s){F.show=k.dataset.s;redo();scrollTo(0,0)}if(k?.dataset.k){F[k.dataset.k]=!F[k.dataset.k];redo()}};
+$('hDlg').addEventListener('click',e=>{if(e.target===$('hDlg'))$('hDlg').close()});$('hDlg').addEventListener('close',()=>history.replaceState(null,'',location.pathname));const go=()=>{const h=D.homes.find(h=>h.id===decodeURIComponent(location.hash.slice(1)));if(h){pick(h.id);detail(h)}};addEventListener('hashchange',go);$('hFlip').onclick=()=>view(app.dataset.view==='map'?'list':'map');
 // A photo that no longer loads is dropped and the card falls back to the link.
-app.addEventListener('error',e=>{const id=e.target.dataset?.p;if(!id||dead.has(id))return;dead.add(id);const h=D.homes.find(h=>h.id===id);document.querySelectorAll(`.h-card[data-id="${CSS.escape(id)}"]`).forEach(c=>{c.outerHTML=card(h)});if(e.target.isConnected)e.target.remove()},true);
+app.addEventListener('error',e=>{const i=e.target,id=i.dataset?.p;if(!id)return;if(!i.dataset.r){i.dataset.r=1;const u=i.src;setTimeout(()=>{i.src=u+'#2'},1500);return}dead.add(i.src.replace('#2',''));const h=D.homes.find(h=>h.id===id),p=i.closest('.h-post');i.remove();if(p){const n=pics(h).length,c=p.querySelector('.h-count');if(!n)p.outerHTML=card(h);else if(c)n>1?c.textContent='1 / '+n:c.remove()}},true);
 new MutationObserver(base).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});addEventListener('resize',()=>view(app.dataset.view));
 (async()=>{
  try{const r=await fetch('homes.json',{cache:'no-cache'});if(!r.ok)throw 0;D=await r.json()}catch{$('hSum').textContent='The homes did not load. Reload to try again.';return}
  try{const r=await fetch('flats.json',{cache:'no-cache'});if(r.ok){const f=await r.json();D.homes=D.homes.concat(f.homes.filter(flat));if(f.updated>D.updated)D.updated=f.updated}}catch{}
- tools();draw();view('list');
+ D.first=D.homes.map(h=>h.added).filter(Boolean).sort()[0]||'';D.mid={};for(const c of new Set(D.homes.map(h=>h.country))){const v=D.homes.filter(h=>h.country===c&&!flat(h)&&h.m2).map(h=>h.price/h.m2).sort((a,b)=>a-b);if(v.length>7)D.mid[c]=v[v.length>>1]}
+ tools();draw();view('list');go();
  if(!window.L){$('hMap').textContent='The map could not load. The list still works.';return}
  map=L.map('hMap',{preferCanvas:true,zoomSnap:.25,minZoom:3,maxZoom:14,zoomControl:false,maxBounds:[[26,-16],[52,32]]});map.attributionControl.setPrefix('© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, Natural Earth');
  map.setView([41,10],4.5);towns=L.layerGroup().addTo(map);pins=L.layerGroup().addTo(map);fit();map.on('moveend',drawPins);map.on('zoomend',level);drawPins();
